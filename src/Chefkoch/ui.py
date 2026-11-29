@@ -228,7 +228,7 @@ class CKview(AllScreen):
 			<widget render="Label" source="global.CurrentTime" position="1112,0" size="120,30" font="Regular;26" foregroundColor="#697279" backgroundColor="white" halign="center" valign="center" zPosition="2">
 				<convert type="ClockToText">Format:%H:%M:%S</convert>
 			</widget>
-			<widget name="release" position="43,25" size="40,19" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget name="release" position="44,25" size="40,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget source="menu" render="Listbox" position="40,75" size="1065,600" selectionPixmap="{picpath}/BG_Pixmap_Menu.png" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white" backgroundColor="black"
 				scrollbarMode="showAlways" scrollbarBorderWidth="1" scrollbarWidth="10" scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" zPosition="1" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
@@ -1091,7 +1091,7 @@ class CKpicshow(AllScreen):
 			<ePixmap position="0,0" size="1280,720" pixmap="{picpath}/background.png" scaleFlags="scale" zPosition="-10" />
 			<widget source="Title" render="Label" position="center,13" size="1000,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<ePixmap position="0,0" size="1280,60" pixmap="{picpath}/chefkoch.png" alphatest="blend" zPosition="1" />
-			<widget name="release" position="43,25" size="40,19" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget name="release" position="44,25" size="40,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget source="scoretext" render="Label" position="15,130" size="260,50" font="Regular;20" foregroundColor="white" backgroundColor="background" halign="left" zPosition="1" transparent="1" />
 			<widget name="picture" position="270,70" size="720,540" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
 			<widget name="picindex" position="1000,70" size="250,260" foregroundColor="white" backgroundColor="background" font="Regular;22" halign="left" zPosition="1" transparent="1" />
@@ -1267,10 +1267,8 @@ class CKfavoriten(AllScreen):
 			<ePixmap position="0,0" size="1280,720" pixmap="{picpath}/background.png" scaleFlags="scale" zPosition="-10" />
 			<widget source="Title" render="Label" position="40,14" size="510,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<ePixmap position="0,0" size="590,60" pixmap="{picpath}/chefkoch.png" alphatest="blend" zPosition="1" />
-			<widget name="release" position="43,25" size="40,19" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
-			<widget source="label_red" render="Label" position="40,668" size="120,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
-			<widget source="button_red" render="Label" position="15,665" size="8,30" backgroundColor="red" zPosition="2" />
-			<widget source="favmenu" render="Listbox" position="11,73" size="570,580" selectionPixmap="{picpath}/BG_Pixmap.png" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white"
+			<widget name="release" position="44,25" size="40,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="favmenu" render="Listbox" position="10,74" size="570,580" selectionPixmap="{picpath}/BG_Pixmap.png" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white"
 				backgroundColor="background" scrollbarMode="showOnDemand" zPosition="1" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
 					MultiContentEntryText(pos=(4,0), size=(562,34), font=0, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER|RT_ELLIPSIS, text=0)
@@ -1280,9 +1278,11 @@ class CKfavoriten(AllScreen):
 					}
 				</convert>
 			</widget>
+			<widget source="label_red" render="Label" position="40,668" size="120,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
+			<widget source="button_red" render="Label" position="15,665" size="8,30" backgroundColor="red" zPosition="2" />
+			<eLabel name="Line_Top" position="9,72" size="572,1" backgroundColor="#3B8047" zPosition="3" />
 			<eLabel name="Line_Left" position="9,72" size="1,582" backgroundColor="#3B8047" zPosition="3" />
 			<eLabel name="Line_Right" position="581,72" size="1,582" backgroundColor="#3B8047" zPosition="3" />
-			<eLabel name="Line_Top" position="9,72" size="572,1" backgroundColor="#3B8047" zPosition="3" />
 			<eLabel name="Line_Bottom" position="9,654" size="572,1" backgroundColor="#3B8047" zPosition="3" />
 		</screen>"""
 
@@ -1307,7 +1307,7 @@ class CKfavoriten(AllScreen):
 			"0": self.move2end,
 			"1": self.move2first
 		}, -1)
-		self.make_fav()
+		self.onLayoutFinish.append(self.make_fav)
 
 	def make_fav(self):
 		if self.favmode:
@@ -1448,12 +1448,12 @@ class CKmain(AllScreen):
 			<ePixmap position="0,0" size="1280,720" pixmap="{picpath}/background.png" scaleFlags="scale" zPosition="-10" transparent="1" />
 			<widget source="Title" render="Label" position="60,14" size="490,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<ePixmap position="0,0" size="590,60" pixmap="{picpath}/chefkoch.png"  zPosition="1" />
-			<widget name="release" position="43,25" size="40,19" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget name="release" position="44,25" size="40,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget name="totalrecipes" position="460,43" size="120,16" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="right" transparent="1" zPosition="2" />
 			<widget source="menulist" render="Listbox" position="10,73" size="570,580" selectionPixmap="{picpath}/BG_Pixmap.png" enableWrapAround="1" scrollbarMode="showOnDemand" scrollbarBorderWidth="2" scrollbarWidth="10"
 				scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" foregroundColor="white" foregroundColorSelected="white" backgroundColor="background" zPosition="2" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
-					MultiContentEntryText(pos=(0,1), size=(570,30), font=0, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER|RT_ELLIPSIS, text=0)
+					MultiContentEntryText(pos=(4,0), size=(562,34), font=0, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER|RT_ELLIPSIS, text=0)
 					],
 					"fonts": [gFont("Regular",22)],
 					"itemHeight":34
