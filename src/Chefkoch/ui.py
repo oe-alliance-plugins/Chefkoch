@@ -132,7 +132,8 @@ class CKglobals:
 	favorites = join(config_path, "favoriten")
 	searches = join(config_path, "suchen")
 	resolution = "FHD" if getDesktop(0).size().width() >= 1920 else "HD"
-	
+
+
 ckglobals = CKglobals
 
 
