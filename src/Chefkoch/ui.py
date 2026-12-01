@@ -132,8 +132,7 @@ class CKglobals:
 	favorites = join(config_path, "favoriten")
 	searches = join(config_path, "suchen")
 	resolution = "FHD" if getDesktop(0).size().width() >= 1920 else "HD"
-
-
+	
 ckglobals = CKglobals
 
 
@@ -232,13 +231,13 @@ class CKview(AllScreen):
 			<widget source="menu" render="Listbox" position="40,75" size="1065,600" selectionPixmap="{picpath}/BG_Pixmap_Menu.png" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white" backgroundColor="black"
 				scrollbarMode="showAlways" scrollbarBorderWidth="1" scrollbarWidth="10" scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" zPosition="1" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
-					MultiContentEntryText(pos=(110,10), size=(954,30), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER|RT_ELLIPSIS, text=1),  # title
-					MultiContentEntryPixmapAlphaBlend(pos=(14,36), size=(75,15), flags=BT_SCALE, png=2),  # stars
-					MultiContentEntryText(pos=(10,52), size=(76,20), font=1, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, color="#FFFFFF", color_sel="#FFFFFF", text=3),  # count
-					MultiContentEntryText(pos=(110,45), size=(954,30), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER|RT_WRAP, color="#A5A5A5", color_sel="#D3D3D3", text=4),  # text
-					MultiContentEntryText(pos=(10,6), size=(76,26), font=2, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, backcolor="#3B8047", backcolor_sel="#EFA13F", color="#FFFFFF", color_sel="#FFFFFF", text=5)  # time
+					MultiContentEntryText(pos=(14,6), size=(76,26), font=2, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, backcolor="#3B8047", backcolor_sel="#EFA13F", color="#FFFFFF", color_sel="#FFFFFF", text=5),  # time
+					MultiContentEntryPixmapAlphaBlend(pos=(14,34), size=(76,16), flags=BT_SCALE, png=2),  # stars
+					MultiContentEntryText(pos=(14,52), size=(76,20), font=1, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, color="#FFFFFF", color_sel="#FFFFFF", text=3),  # count
+					MultiContentEntryText(pos=(110,0), size=(954,28), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_ELLIPSIS, text=1),  # title
+					MultiContentEntryText(pos=(110,24), size=(954,50), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_WRAP, color="#A5A5A5", color_sel="#D3D3D3", text=4)  # text
 					],
-					"fonts": [gFont("Regular",{fontsize}),gFont("Regular",18),gFont("Regular",20)],
+					"fonts": [gFont("Regular",22),gFont("Regular",18),gFont("Regular",20)],
 					"itemHeight":75
 					}
 				</convert>
@@ -289,8 +288,9 @@ class CKview(AllScreen):
 	def __init__(self, session, query, titel, sort, fav, zufall):
 		global hideflag
 		hideflag = True
-		fontsize = 18 if config.plugins.chefkoch.bigfontsize.value else 16
-		self.skin = self.skin.replace("{picpath}", f"{ckglobals.plugin_path}/pic/{ckglobals.resolution}").replace("{fontsize}", str(fontsize))
+		resolution = ckglobals.resolution
+		fontsize = int((18 if config.plugins.chefkoch.bigfontsize.value else 16) * (1.5 if resolution == "FHD" else 1.0))
+		self.skin = self.skin.replace("{picpath}", f"{ckglobals.plugin_path}/pic/{resolution}").replace("{fontsize}", str(fontsize))
 		Screen.__init__(self, session, self.skin)
 		self.session = session
 		self.query = query
@@ -423,6 +423,7 @@ class CKview(AllScreen):
 		self["recipetext"].setText("")
 		self["textpage"].hide()
 		self["picture"].hide()
+		self["menu"].show()
 		self["menu"].updateList(self.kochentries)
 		self["menu"].setCurrentIndex(min(self.curr_item, max(len(self.kochentries) - 1, 0)))
 
@@ -497,6 +498,7 @@ class CKview(AllScreen):
 			self[f"vid{index}"].hide()
 		self["picture"].hide()
 		self["menu"].updateList([])
+		self["menu"].hide()
 		self["label_green"].setText("Rezept per Email")
 		self["label_red"].setText("Rezept zu Favoriten")
 		self["label_yellow"].setText("")
@@ -871,7 +873,7 @@ class CKview(AllScreen):
 		elif self.current == "postview" and number == 1:
 			self.show_rezept()
 		else:
-			self.session.openWithCallback(self.number_entered, CKgetNumber, number, self.max_pics)
+			self.session.openWithCallback(self.number_entered, CKgetNumber, number, 0)
 
 	def number_entered(self, number):
 		if number and number != 0:
@@ -1046,10 +1048,10 @@ class CKgetNumber(AllScreen):
 		<widget name="number" position="0,0" size="175,70" font="Regular;40" halign="center" valign="center" transparent="1" zPosition="1" />
 	</screen>"""
 
-	def __init__(self, session, number, maxPics):
+	def __init__(self, session, number, max_pics):
 		Screen.__init__(self, session, self.skin)
 		self.field = str(number)
-		self.max_pics = maxPics
+		self.max_pics = max_pics
 		self["number"] = Label(self.field)
 		self["actions"] = NumberActionMap(["SetupActions"], {
 			"cancel": self.quit,
