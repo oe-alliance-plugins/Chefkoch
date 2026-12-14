@@ -10,4 +10,3 @@ setup(name='enigma2-plugin-extensions-chefkoch',
 	package_data={pkg: ['*.png', '*.xml', 'locale/*/LC_MESSAGES/*.mo', 'db/VKATdb', 'icons/*.png', 'icons/*.svg']},
 	cmdclass=setup_translate.cmdclass,  # for translation
 )
-
