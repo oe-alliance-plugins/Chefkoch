@@ -24,7 +24,7 @@ from secrets import choice
 from ssl import create_default_context
 from smtplib import SMTP, SMTP_SSL, SMTPAuthenticationError, SMTPConnectError, SMTPException
 from hashlib import sha256
-from shutil import copy, rmtree
+from shutil import rmtree, copy
 from tempfile import mkdtemp
 from threading import RLock
 from time import strftime
@@ -131,7 +131,7 @@ class CKGlobals:
 	WEB_BASEURL = bytes.fromhex("68747470733A2F2F7777772E636865666B6F63682E6465E"[:-1]).decode()
 	API_BASEURL = bytes.fromhex("68747470733A2F2F6170692E636865666B6F63682E64652F76322FA"[:-1]).decode()
 	PIC_BASEURL = bytes.fromhex("68747470733A2F2F696D672E636865666B6F63682D63646E2E64652F72657A657074652FF"[:-1]).decode()
-	NO_PIC_URL = bytes.fromhex("68747470733A2F2F696D672E636865666B6F63682D63646E2E64652F696D672F64656661756C742F6C61796F75742F7265636970652D6E6F706963747572652E6A70670"[:-1]).decode()
+	NO_PIC_URL = f"{PIC_BASEURL}{bytes.fromhex('696D672F64656661756C742F6C61796F75742F7265636970652D6E6F706963747572652E6A7067E'[:-1]).decode()}"
 	PLUGIN_PATH = resolveFilename(SCOPE_PLUGINS, "Extensions/Chefkoch/")  # e.g. /usr/lib/enigma2/python/Plugins/Extensions/Chefkoch/
 	ICONS_PATH = join(PLUGIN_PATH, "icons")
 	CONFIG_PATH = resolveFilename(SCOPE_CONFIG, "Chefkoch/")  # e.g. /etc/enigma2/Chefkoch/
@@ -254,46 +254,46 @@ class AllScreen(Screen):
 class CKOverview(AllScreen):
 	skin = """
 		<screen name="CKOverview" position="center,center" size="1280,720" resolution="1280,720" title="lade Daten, bitte warten..." flags="wfNoBorder" backgroundColor="background">
-			<widget source="Title" render="Label" position="center,0" size="870,60" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<eLabel position="0,0" size="1280,720" backgroundColor="#35101E13,#45101A12,#35080F09,vertical" zPosition="-10" transparent="0" />
+			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<eLabel position="0,0" size="1280,62" backgroundColor="#00FFFFFF,#00EEF6EF,#00DCEBDC,vertical" zPosition="0" />
 			<eLabel position="0,60" size="1280,2" backgroundColor="#003B8047" zPosition="1" />
-			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<eLabel position="0,0" size="1280,720" backgroundColor="#35101E13,#45101A12,#35080F09,vertical" zPosition="-10" transparent="0" />
+			<widget source="Title" render="Label" position="center,0" size="870,60" font="Regular;24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<widget source="pageinfo" render="Label" position="1112,36" size="120,20" font="Regular;16" foregroundColor="white" backgroundColor="#336f3d" halign="center" transparent="0" zPosition="2" />
+			<widget source="label_rezeptnr" render="Label" position="center,40" size="870,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="center" valign="center" transparent="1" zPosition="2" />
 			<widget render="Label" source="global.CurrentTime" position="1112,0" size="120,30" font="Regular;26" foregroundColor="#697279" backgroundColor="white" halign="center" valign="center" zPosition="2">
 				<convert type="ClockToText">Format:%H:%M:%S</convert>
 			</widget>
-			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
-			<widget source="menu" render="Listbox" position="40,74" size="1064,600" itemCornerRadiusSelected="5" itemGradientSelected="#00285532,#00458C51,#00285532,vertical" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white" backgroundColor="black" scrollbarMode="showAlways" scrollbarBorderWidth="1" scrollbarWidth="10" scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" zPosition="1" transparent="1">
+			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="menu" render="Listbox" position="10,70" size="1154,608" itemCornerRadiusSelected="5" itemGradientSelected="#00285532,#00458C51,#00285532,vertical" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white" backgroundColor="black" scrollbarMode="showAlways" scrollbarBorderWidth="1" scrollbarWidth="10" scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" zPosition="1" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
-					MultiContentEntryText(pos=(14,6), size=(76,26), font=2, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, backcolor="#3B8047", backcolor_sel="#EFA13F", color="#FFFFFF", color_sel="#FFFFFF", text=5), # time
-					MultiContentEntryPixmapAlphaBlend(pos=(14,34), size=(76,16), flags=BT_SCALE, png=2), # stars
-					MultiContentEntryText(pos=(14,52), size=(76,20), font=1, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, color="#FFFFFF", color_sel="#FFFFFF", text=3), # count
-					MultiContentEntryText(pos=(110,0), size=(954,28), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_ELLIPSIS, textBWidth=1, textBColor="#00152E19", text=1), # title
-					MultiContentEntryText(pos=(110,24), size=(954,50), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_WRAP, color="#A5A5A5", color_sel="#D3D3D3", textBWidth=1, textBColor="#00152E19", text=4) # subtitle
+					MultiContentEntryText(pos=(10,6), size=(76,26), font=2, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, backcolor="#3B8047", backcolor_sel="#EFA13F", color="#FFFFFF", color_sel="#FFFFFF", text=5), # time
+					MultiContentEntryPixmapAlphaBlend(pos=(10,34), size=(76,16), flags=BT_SCALE, png=2), # stars
+					MultiContentEntryText(pos=(10,52), size=(76,20), font=1, flags=RT_HALIGN_CENTER|RT_VALIGN_CENTER, color="#FFFFFF", color_sel="#FFFFFF", text=3), # count
+					MultiContentEntryText(pos=(100,0), size=(1052,28), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_ELLIPSIS, textBWidth=1, textBColor="#00152E19", text=1), # title
+					MultiContentEntryText(pos=(100,24), size=(1052,50), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_TOP|RT_WRAP, color="#A5A5A5", color_sel="#D3D3D3", textBWidth=1, textBColor="#00152E19", text=4) # subtitle
 					],
 					"fonts": [gFont("Regular",22),gFont("Regular",18),gFont("Regular",20)],
-					"itemHeight":75
+					"itemHeight":76
 					}
 				</convert>
 			</widget>
-			<widget name="vid0" position="1146,88" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid1" position="1146,162" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid2" position="1146,238" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid3" position="1146,312" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid4" position="1146,388" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid5" position="1146,462" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid6" position="1146,538" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="vid7" position="1146,612" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget name="pic0" position="1114,74" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic1" position="1114,150" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic2" position="1114,224" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic3" position="1114,300" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic4" position="1114,374" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic5" position="1114,450" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic6" position="1114,524" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget name="pic7" position="1114,600" size="112,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
-			<widget source="pageinfo" render="Label" position="1112,36" size="120,20" font="Regular; 16" foregroundColor="white" backgroundColor="#336f3d" halign="center" transparent="0" zPosition="2" />
-			<widget source="label_rezeptnr" render="Label" position="center,40" size="870,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="center" valign="center" transparent="1" zPosition="2" />
+			<widget name="pic0" position="1170,70" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic1" position="1170,146" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic2" position="1170,222" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic3" position="1170,298" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic4" position="1170,374" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic5" position="1170,450" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic6" position="1170,526" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="pic7" position="1170,602" size="100,74" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
+			<widget name="vid0" position="1192,82" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid1" position="1194,158" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid2" position="1194,234" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid3" position="1194,310" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid4" position="1194,386" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid5" position="1194,462" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid6" position="1194,538" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
+			<widget name="vid7" position="1194,614" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<widget source="button_red" render="Label" position="4,686" size="8,30" backgroundColor="#00821c17,#00fe0000,vertical" zPosition="2" />
 			<widget source="label_red" render="Label" position="24,690" size="180,24" font="Regular;18" foregroundColor="white" backgroundColor="background" halign="left" transparent="1" zPosition="2" />
 			<widget source="button_green" render="Label" position="214,686" size="8,30" backgroundColor="#00006600,#0024a424,vertical" zPosition="2" />
@@ -387,7 +387,7 @@ class CKOverview(AllScreen):
 	def apply_rlist(self):
 		len_grps = len(self.grps)
 		self.max_page = (len_grps - 1) // ckglobals.LINES_PER_PAGE + 1
-		self.setTitle(f'{len_grps} {self.titel.replace(" Rezepte", "")} ({self.video_count} {"Video" if self.video_count == 1 else "Videos"})')
+		self.setTitle(f'{len_grps} {self.titel} ({self.video_count} {"Video" if self.video_count == 1 else "Videos"})')
 		self["label_green"].setText(f"Sortierung: {self.sortname[self.sort]}")
 		self["pageinfo"].setText(f"Seite {int(self.curr_item // ckglobals.LINES_PER_PAGE + 1)} von {self.max_page}")
 		kochentries, titellist, videolist, picurllist = [], [], [], []
@@ -402,7 +402,7 @@ class CKOverview(AllScreen):
 				count = "keine"
 				score = "0"
 			preview_image_id = group.get("previewImageId", "")
-			picurl = f'{ckglobals.PIC_BASEURL}{ident}/bilder/{preview_image_id}/crop-160x120/{titel.replace(" ", "-")}.jpg' if preview_image_id else ckglobals.NO_PIC_URL
+			picurl = f'{ckglobals.PIC_BASEURL}{ident}/bilder/{preview_image_id}/crop-200x150/{titel.replace(" ", "-")}.jpg' if preview_image_id else ckglobals.NO_PIC_URL
 			text = group.get("subtitle", "")
 			if len(text) > 155:
 				text = f"{text[:155]}…"
@@ -622,7 +622,7 @@ class CKOverview(AllScreen):
 class CKDetailView(AllScreen):
 	skin = """
 		<screen name="CKDetailView" position="center,center" size="1280,720" resolution="1280,720" title="lade Daten, bitte warten..." flags="wfNoBorder" backgroundColor="background">
-			<widget source="Title" render="Label" position="center,0" size="870,60" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<widget source="Title" render="Label" position="center,0" size="870,60" font="Regular;24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<eLabel position="0,0" size="1280,62" backgroundColor="#00FFFFFF,#00EEF6EF,#00DCEBDC,vertical" zPosition="0" />
 			<eLabel position="0,60" size="1280,2" backgroundColor="#003B8047" zPosition="1" />
 			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
@@ -630,15 +630,15 @@ class CKDetailView(AllScreen):
 			<widget render="Label" source="global.CurrentTime" position="1112,0" size="120,30" font="Regular;26" foregroundColor="#697279" backgroundColor="white" halign="center" valign="center" zPosition="2">
 				<convert type="ClockToText">Format:%H:%M:%S</convert>
 			</widget>
-			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget name="picture" position="center,70" size="280,210" scaleFlags="centerScaled" zPosition="1" />
 			<widget name="postvid" position="center,144" size="50,50" pixmap="{iconspath}/videoicon.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<widget name="starsbg" position="52,74" size="228,40" pixmap="{iconspath}/starsbar_empty.png" scaleFlags="scale" transparent="1" zPosition="0" alphatest="blend" />
 			<widget name="stars" position="52,74" size="228,40" pixmap="{iconspath}/starsbar_filled.png" scaleFlags="scale" transparent="1" />
-			<widget source="scoretext" render="Label" position="52,130" size="440,130" font="Regular; 20" halign="left" zPosition="1" transparent="1" />
-			<widget source="recipetext" render="Label" position="790,70" size="438,190" font="Regular; 20" halign="left" zPosition="1" transparent="1" />
+			<widget source="scoretext" render="Label" position="52,130" size="440,130" font="Regular;20" halign="left" zPosition="1" transparent="1" />
+			<widget source="recipetext" render="Label" position="790,70" size="438,190" font="Regular;20" halign="left" zPosition="1" transparent="1" />
 			<widget name="textpage" position="50,300" size="1178,374" font="Regular;{fontsize}" scrollbarMode="showOnDemand" scrollbarBorderWidth="2" scrollbarWidth="10" scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" halign="left" zPosition="0" transparent="1" />
-			<widget source="label_1-0" render="Label" position="86,254" size="350,26" font="Regular; 20" foregroundColor="white" backgroundColor="background" halign="left" transparent="1" zPosition="1" />
+			<widget source="label_1-0" render="Label" position="86,254" size="350,26" font="Regular;20" foregroundColor="white" backgroundColor="background" halign="left" transparent="1" zPosition="1" />
 			<widget name="button_1-0" position="48,252" size="30,30" pixmap="{iconspath}/1-0.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<widget name="button_play" position="794,252" size="30,30" pixmap="{iconspath}/play.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<widget source="label_play" render="Label" position="832,254" size="240,24" font="Regular;18" foregroundColor="white" backgroundColor="background" halign="left" transparent="1" zPosition="2" />
@@ -1179,12 +1179,12 @@ class CKGetNumber(AllScreen):
 class CKPicShow(AllScreen):
 	skin = """
 		<screen name="CKPicShow" position="center,center" size="1280,720" resolution="1280,720" title="" flags="wfNoBorder" backgroundColor="background">
-			<widget source="Title" render="Label" position="center,12" size="1000,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<widget source="Title" render="Label" position="center,12" size="1000,32" font="Regular;24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<eLabel position="0,0" size="1280,62" backgroundColor="#00FFFFFF,#00EEF6EF,#00DCEBDC,vertical" zPosition="0" />
 			<eLabel position="0,60" size="1280,2" backgroundColor="#003B8047" zPosition="1" />
 			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<eLabel position="0,0" size="1280,720" backgroundColor="#35101E13,#45101A12,#35080F09,vertical" zPosition="-10" transparent="0" />
-			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget source="scoretext" render="Label" position="14,130" size="260,50" font="Regular;20" foregroundColor="white" backgroundColor="background" halign="left" zPosition="1" transparent="1" />
 			<widget name="picture" position="270,70" size="720,540" scaleFlags="centerScaled" alphatest="blend" zPosition="1" />
 			<widget source="picindex" render="Label" position="1000,70" size="250,260" foregroundColor="white" backgroundColor="background" font="Regular;22" halign="left" zPosition="1" transparent="1" />
@@ -1351,12 +1351,12 @@ class CKFullScreen(AllScreen):
 class CKFavoriten(AllScreen):
 	skin = """
 		<screen name="CKFavoriten" position="344,10" size="590,700" resolution="1280,720" title="" flags="wfNoBorder" backgroundColor="background">
-			<widget source="Title" render="Label" position="40,14" size="510,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<widget source="Title" render="Label" position="40,14" size="510,32" font="Regular;24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<eLabel position="0,0" size="590,62" backgroundColor="#00FFFFFF,#00EEF6EF,#00DCEBDC,vertical" zPosition="0" />
 			<eLabel position="0,60" size="590,2" backgroundColor="#003B8047" zPosition="1" />
 			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
 			<eLabel position="0,0" size="590,700" backgroundColor="#35101E13,#45101A12,#35080F09,vertical" zPosition="-10" transparent="0" />
-			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
 			<widget source="favmenu" render="Listbox" position="10,74" size="570,580" itemCornerRadiusSelected="5" itemGradientSelected="#00285532,#00458C51,#00285532,vertical" enableWrapAround="1" foregroundColor="white" foregroundColorSelected="white"
 				backgroundColor="background" scrollbarMode="showOnDemand" zPosition="1" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
@@ -1459,7 +1459,7 @@ class CKFavoriten(AllScreen):
 				titel = ""
 				self.session.openWithCallback(self.search_return, VirtualKeyBoard, title="Chefkoch - Suche Rezepte:", text=titel)
 			else:
-				self.session.open(CKOverview, titel, f'mit "{titel}" gefundene Rezepte', 0)
+				self.session.open(CKOverview, titel, f'mit "{titel}" gefundene Rezepte', 1)
 
 	def search_return(self, search):
 		if search and search != "":
@@ -1468,7 +1468,7 @@ class CKFavoriten(AllScreen):
 				if not any(ident == search for _, ident in records):
 					records.append((search, search))
 					self.write_favorites(records)
-			self.session.openWithCallback(self.exit, CKOverview, search, f'mit "{search}" gefundene Rezepte', 0)
+			self.session.openWithCallback(self.exit, CKOverview, search, f'mit "{search}" gefundene Rezepte', 1)
 
 	def red(self):
 		if len(self.favlist) > 0:
@@ -1529,12 +1529,12 @@ class CKMain(AllScreen):
 	skin = """
 		<screen name="CKMain" position="344,10" size="590,700" resolution="1280,720" title="kontaktiere den Server..." flags="wfNoBorder" backgroundColor="background">
 			<eLabel position="0,0" size="590,700" backgroundColor="#35101E13,#45101A12,#35080F09,vertical" zPosition="-10" transparent="0" />
-			<widget source="Title" render="Label" position="60,14" size="490,32" font="Regular; 24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
+			<widget source="Title" render="Label" position="60,14" size="490,32" font="Regular;24" transparent="1" foregroundColor="#336f3d" backgroundColor="white" halign="center" valign="center" zPosition="3" />
 			<eLabel position="0,0" size="590,62" backgroundColor="#00FFFFFF,#00F4F8F4,#00E7F1E8,vertical" zPosition="0" />
-			<eLabel position="0,60" size="590,2" backgroundColor="#003B8047" zPosition="1" />
 			<ePixmap position="0,0" size="80,60" pixmap="{iconspath}/chefkoch.png" scaleFlags="scale" alphatest="blend" zPosition="1" />
-			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
-			<widget source="totalrecipes" render="Label" position="460,42" size="120,16" font="Regular; 14" foregroundColor="#697279" backgroundColor="white" halign="right" transparent="1" zPosition="2" />
+			<eLabel position="0,60" size="590,2" backgroundColor="#003B8047" zPosition="1" />
+			<widget source="release" render="Label" position="42,20" size="45,20" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="left" valign="center" transparent="1" zPosition="2" />
+			<widget source="totalrecipes" render="Label" position="460,42" size="120,16" font="Regular;14" foregroundColor="#697279" backgroundColor="white" halign="right" transparent="1" zPosition="2" />
 			<widget source="menulist" render="Listbox" position="10,70" size="570,576" itemCornerRadiusSelected="5" itemGradientSelected="#00285532,#00458C51,#00285532,vertical" enableWrapAround="1" scrollbarMode="showOnDemand" scrollbarBorderWidth="2" scrollbarWidth="10"
 				scrollbarForegroundColor="#b5d7bb" scrollbarBorderColor="#336F3D" foregroundColor="white" foregroundColorSelected="white" backgroundColor="background" zPosition="2" transparent="1">
 				<convert type="TemplatedMultiContent">{"template": [
@@ -1545,20 +1545,20 @@ class CKMain(AllScreen):
 					}
 				</convert>
 			</widget>
-			<eLabel position="12,632" size="566,20" font="Regular; 14" text="*** Authors: Kashmir(†), Mr.Servo, jbleyel - skinned by stein17 ***" foregroundColor="grey" backgroundColor="background" halign="center" valign="center" transparent="1" zPosition="4" />
-			<widget source="button_red" render="Label" position="14,664" size="8,30" backgroundColor="#00821c17,#00fe0000,vertical" transparent="0" zPosition="2" />
-			<widget source="label_red" render="Label" position="30,668" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
-			<widget source="button_green" render="Label" position="124,664" size="8,30" backgroundColor="#00006600,#0024a424,vertical" transparent="0" zPosition="2" />
-			<widget source="label_green" render="Label" position="140,668" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
-			<widget source="button_yellow" render="Label" position="234,664" size="8,30" backgroundColor="#007a6213,#00e6c619,vertical" transparent="0" zPosition="2" />
-			<widget source="label_yellow" render="Label" position="250,668" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
-			<eLabel name="Rahmen_grün" position="514,668" size="60,24" backgroundColor="#3B8047" zPosition="1" />
-			<eLabel name="Füllung" position="516,670" size="56,20" backgroundColor="#c1d2c7" zPosition="2" />
-			<eLabel text="Menü" position="516,670" size="56,20" zPosition="5" font="Regular; 14" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" transparent="1" />
-			<eLabel name="Line_Left" position="8,72" size="1,582" backgroundColor="#3B8047" zPosition="3" />
-			<eLabel name="Line_Right" position="580,72" size="1,582" backgroundColor="#3B8047" zPosition="3" />
-			<eLabel name="Line_Top" position="8,72" size="572,1" backgroundColor="#3B8047" zPosition="3" />
-			<eLabel name="Line_Bottom" position="8,654" size="572,1" backgroundColor="#3B8047" zPosition="3" />
+			<eLabel position="12,644" size="570,20" font="Regular;14" text="*** Authors: Kashmir(†), Mr.Servo, jbleyel - skinned by stein17 ***" foregroundColor="grey" backgroundColor="background" halign="center" valign="center" transparent="1" zPosition="4" />
+			<widget source="button_red" render="Label" position="14,668" size="8,30" backgroundColor="#00821c17,#00fe0000,vertical" transparent="0" zPosition="2" />
+			<widget source="label_red" render="Label" position="30,672" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
+			<widget source="button_green" render="Label" position="124,668" size="8,30" backgroundColor="#00006600,#0024a424,vertical" transparent="0" zPosition="2" />
+			<widget source="label_green" render="Label" position="140,672" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
+			<widget source="button_yellow" render="Label" position="234,668" size="8,30" backgroundColor="#007a6213,#00e6c619,vertical" transparent="0" zPosition="2" />
+			<widget source="label_yellow" render="Label" position="250,672" size="90,24" font="Regular;18" halign="left" transparent="1" zPosition="2" />
+			<eLabel name="Rahmen_grün" position="514,672" size="60,24" backgroundColor="#3B8047" zPosition="1" />
+			<eLabel name="Füllung" position="516,674" size="56,20" backgroundColor="#c1d2c7" zPosition="2" />
+			<eLabel text="Menü" position="516,674" size="56,20" zPosition="5" font="Regular;14" halign="center" valign="center" foregroundColor="black" backgroundColor="grey" transparent="1" />
+			<eLabel name="Line_Top" position="8,68" size="574,1" backgroundColor="#3B8047" zPosition="3" />
+			<eLabel name="Line_Left" position="8,68" size="1,596" backgroundColor="#3B8047" zPosition="3" />
+			<eLabel name="Line_Right" position="582,68" size="1,596" backgroundColor="#3B8047" zPosition="3" />
+			<eLabel name="Line_Bottom" position="8,664" size="574,1" backgroundColor="#3B8047" zPosition="3" />
 		</screen>"""
 
 	def __init__(self, session):
