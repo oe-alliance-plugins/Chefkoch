@@ -602,15 +602,12 @@ class CKOverview(AllScreen):
 		self.preview_generation += 1
 		generation = self.preview_generation
 		for index in range(ckglobals.LINES_PER_PAGE):
+			self[f"pic{index}"].hide()
+			self[f"vid{index}"].hide()
 			if len(self.picurllist) > toppos + index:
 				callInThread(self.pic_download, self.picurllist[toppos + index], index, generation)
 				if self.videolist[toppos + index]:
 					self[f"vid{index}"].show()
-				else:
-					self[f"vid{index}"].hide()
-			else:
-				self[f"pic{index}"].hide()
-				self[f"vid{index}"].hide()
 
 	def get_rez(self, ident):  # hole den jeweiligen Rezeptdatensatz
 		result, errmsg = self.get_api_data(apiurl=f"recipes/{ident}")
